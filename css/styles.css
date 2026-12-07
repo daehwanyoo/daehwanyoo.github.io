@@ -4554,3 +4554,160 @@ td:last-child {
         right: -2rem;
     }
 }
+
+/* ===================================================================
+ * # SITE FIXES & RESPONSIVE HARDENING (Dec 2026)
+ *
+ * Kept as one block at the end so the original template above stays
+ * untouched and these overrides are easy to find.
+ * ------------------------------------------------------------------- */
+
+/* --- header: the centered name sat on top of the nav and swallowed
+ *     clicks on the menu links; let clicks pass through it ----------- */
+.s-header__name {
+    pointer-events: none;
+}
+
+.s-header__name a {
+    pointer-events: auto;
+    color: inherit;
+}
+
+@media screen and (min-width: 901px) {
+    .s-header__nav {
+        position: relative;
+        z-index: 11;
+    }
+}
+
+/* sticky header has a dark background: black links were invisible */
+.s-header.sticky .s-header__menu-links a {
+    color: var(--color-white);
+}
+
+.s-header.sticky .s-header__menu-links .current a {
+    color: var(--color-1-lighter);
+}
+
+/* mobile menu panel is dark too */
+@media screen and (max-width: 900px) {
+    .s-header__menu-links a {
+        color: var(--color-white);
+    }
+
+    .s-header__menu-links .current a {
+        color: var(--color-1-lighter);
+    }
+
+    .s-header__name {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
+
+@media screen and (max-width: 400px) {
+    .s-header__name {
+        font-size: 1.5rem;
+    }
+}
+
+/* --- intro card: fluid type and spacing instead of fixed rem sizes,
+ *     and a rounded card (not a pill) on narrow screens -------------- */
+.greeting-row {
+    flex-wrap : wrap;
+    font-size : clamp(1.8rem, 2.6vw, 2.5rem);
+    margin-top: clamp(2rem, 7vw, 10rem);
+    line-height: 1.2;
+}
+
+.greeting-row img {
+    width : clamp(3.6rem, 5vw, 5rem);
+    height: clamp(3.6rem, 5vw, 5rem);
+}
+
+.headline .line,
+.headline .line3 {
+    font-size: clamp(2.4rem, 4.2vw, 4rem);
+}
+
+.headline .line > span,
+.headline .line3 > span {
+    font-size: inherit;
+}
+
+.headline .line3 {
+    margin-bottom: clamp(2rem, 7vw, 10rem);
+}
+
+@media screen and (max-width: 900px) {
+    .s-intro__inner {
+        width        : 92%;
+        height       : auto;
+        border-radius: 3.2rem;
+        padding      : 6rem 6% 5rem;
+        margin-bottom: 8rem;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .s-intro {
+        --content-padding-top: max(11rem, 14vh);
+    }
+
+    .s-intro__inner {
+        border-radius: 2.4rem;
+        padding      : 4rem 6% 3.2rem;
+        margin-bottom: 5rem;
+    }
+}
+
+/* --- portfolio grid ---------------------------------------------- */
+.folio-entries {
+    justify-content: center; /* centers a lone last tile */
+}
+
+.folio-entries .entry__link img {
+    width: 100%;
+}
+
+/* touch screens have no hover: always show titles over thumbnails */
+@media (hover: none) {
+    .folio-entries .entry__link::before {
+        opacity   : 0.55;
+        visibility: visible;
+    }
+
+    .folio-entries .entry__info {
+        transform : translate(-50%, -50%);
+        opacity   : 1;
+        visibility: visible;
+        width     : 90%;
+    }
+}
+
+/* --- general robustness ------------------------------------------ */
+p,
+li,
+.s-footer__block a {
+    overflow-wrap: break-word; /* long emails/URLs no longer overflow on phones */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration       : 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration      : 0.01ms !important;
+        scroll-behavior          : auto !important;
+    }
+
+    .s-intro__inner {
+        opacity: 1;
+    }
+}
+
+/* name stays readable over the open (dark) mobile menu */
+.menu-is-open .s-header__name {
+    color: var(--color-white);
+}

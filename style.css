@@ -1,5 +1,17 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
-  font: 76%;
+  margin: 0;
+  font-size: 76%;
   color: #303030;
   font-family: 'Mukta', sans-serif;
   background-color: #fcfcfc;
@@ -10,13 +22,16 @@ a {
   color: #0292B7;
 }
 
-a:hover {
+a:hover,
+a:focus {
   text-decoration: underline;
 }
 
+/* fluid container: 710px max on desktop, full width with padding on phones */
 #container {
   margin: 25px auto 15px auto;
-  width: 710px;
+  width: 100%;
+  max-width: 750px;
   padding: 5px 20px 20px 20px;
 }
 
@@ -53,6 +68,10 @@ p, pre {
   text-align: left;
 }
 
+p, li {
+  overflow-wrap: break-word;
+}
+
 ul {
   margin-top: 0;
   margin-bottom: 0;
@@ -70,12 +89,14 @@ ul {
   font-size: 24px;
   font-weight: bold;
   text-align: center;
+  margin-bottom: 6px;
 }
 
 .subtitle {
   font-size: 16px;
   font-weight: bold;
-  display: inline;
+  display: block;
+  margin-top: 10px;
 }
 
 .subtitleinfo {
@@ -92,8 +113,34 @@ ul {
 
 @media only screen and (max-width: 500px) {
   #container {
-    margin: 25px auto 15px auto;
-    width: 90%;
-    padding: 5px 20px 20px 20px;
+    margin-top: 10px;
+    padding: 5px 16px 20px 16px;
+  }
+
+  h1 {
+    font-size: 2em;
+  }
+
+  .title {
+    font-size: 21px;
+  }
+
+  .content {
+    padding-left: 20px;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  #container {
+    max-width: none;
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
   }
 }

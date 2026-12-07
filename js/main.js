@@ -22,13 +22,20 @@
             html.classList.remove('ss-preload');
             html.classList.add('ss-loaded');
             
+            const reveal = function() {
+                siteBody.classList.add('ss-show');
+                preloader.style.display = 'none';
+            };
+
             preloader.addEventListener('transitionend', function afterTransition(e) {
                 if (e.target.matches('#preloader'))  {
-                    siteBody.classList.add('ss-show');
-                    e.target.style.display = 'none';
+                    reveal();
                     preloader.removeEventListener(e.type, afterTransition);
                 }
             });
+
+            // fallback: some browsers skip transitionend (e.g. reduced motion)
+            setTimeout(reveal, 1000);
         });
 
     }; // end ssPreloader
@@ -120,10 +127,10 @@
     const ssScrollSpy = function() {
 
         const sections = document.querySelectorAll('.target-section');
-        if (!sections) return;
+        if (!sections.length) return;
 
         // Add an event listener listening for scroll
-        window.addEventListener('scroll', navHighlight);
+        window.addEventListener('scroll', navHighlight, { passive: true });
 
         function navHighlight() {
         
@@ -143,10 +150,13 @@
                 * sectionId variable we are getting while looping through sections as 
                 * an selector
                 */
+                const navLink = sectionId ? document.querySelector('.s-header__nav a[href="#' + sectionId + '"]') : null;
+                if (!navLink) return;
+
                 if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                    document.querySelector('.s-header__nav a[href*=' + sectionId + ']').parentNode.classList.add('current');
+                    navLink.parentNode.classList.add('current');
                 } else {
-                    document.querySelector('.s-header__nav a[href*=' + sectionId + ']').parentNode.classList.remove('current');
+                    navLink.parentNode.classList.remove('current');
                 }
             });
         }
@@ -157,6 +167,8 @@
    /* glightbox
     * ------------------------------------------------------ */ 
     const ssGLightbox = function() {
+
+        if (typeof GLightbox === 'undefined' || !document.querySelector('.glightbox')) return;
 
         const lightbox = GLightbox({
             selector: '.glightbox',
@@ -177,6 +189,9 @@
    /* swiper
     * ------------------------------------------------------ */ 
     const ssSwiper = function() {
+
+        // the testimonials slider is currently commented out in index.html
+        if (typeof Swiper === 'undefined' || !document.querySelector('.s-testimonials__slider')) return;
 
         const testimonialsSwiper = new Swiper('.s-testimonials__slider', {
 
@@ -281,6 +296,7 @@
         }
 
         const triggers = document.querySelectorAll('.smoothscroll');
+        if (typeof MoveTo === 'undefined' || !triggers.length) return;
         
         const moveTo = new MoveTo({
             tolerance: 0,
@@ -300,14 +316,11 @@
     * ------------------------------------------------------ */
     (function ssInit() {
 
-        ssPreloader();
-        ssMoveHeader();
-        ssMobileMenu();
-        ssScrollSpy();
-        ssGLightbox();
-        ssSwiper();
-        ssAlertBoxes();
-        ssMoveTo();
+        // run each feature on its own so one failure can't block the rest
+        [ssPreloader, ssMoveHeader, ssMobileMenu, ssScrollSpy,
+         ssGLightbox, ssSwiper, ssAlertBoxes, ssBackToTop, ssMoveTo].forEach(function(fn) {
+            try { fn(); } catch (err) { console.error(err); }
+        });
 
     })();
 
