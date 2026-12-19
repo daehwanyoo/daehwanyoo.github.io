@@ -17,25 +17,31 @@
         if (!preloader) return;
 
         html.classList.add('ss-preload');
-        
+
         window.addEventListener('load', function() {
             html.classList.remove('ss-preload');
             html.classList.add('ss-loaded');
-            
-            const reveal = function() {
+
+            // let the browser paint the loader once, then start the page reveal
+            // underneath the fading overlay (the CSS adds the stagger delays)
+            window.requestAnimationFrame(function() {
                 siteBody.classList.add('ss-show');
+            });
+
+            let done = false;
+            const finish = function() {
+                if (done) return;
+                done = true;
                 preloader.style.display = 'none';
             };
 
-            preloader.addEventListener('transitionend', function afterTransition(e) {
-                if (e.target.matches('#preloader'))  {
-                    reveal();
-                    preloader.removeEventListener(e.type, afterTransition);
-                }
+            preloader.addEventListener('transitionend', function(e) {
+                if (e.target === preloader && e.propertyName === 'opacity') finish();
             });
 
-            // fallback: some browsers skip transitionend (e.g. reduced motion)
-            setTimeout(reveal, 1000);
+            // fallback: transitionend never fires if the transition is skipped
+            // (reduced motion, background tab)
+            setTimeout(finish, 2000);
         });
 
     }; // end ssPreloader
@@ -47,37 +53,32 @@
 
         const hdr = document.querySelector('.s-header');
         const hero = document.querySelector('#intro');
-        let triggerHeight;
+        let triggerHeight = Infinity;
+        let ticking = false;
 
         if (!(hdr && hero)) return;
 
-        setTimeout(function() {
+        const measure = function() {
             triggerHeight = hero.offsetHeight - 170;
-        }, 300);
+        };
+
+        const update = function() {
+            const loc = window.scrollY;
+            hdr.classList.toggle('sticky', loc > triggerHeight);
+            hdr.classList.toggle('offset', loc > triggerHeight + 20);
+            hdr.classList.toggle('scrolling', loc > triggerHeight + 150);
+            ticking = false;
+        };
+
+        measure();
+        window.addEventListener('load', function() { measure(); update(); });
+        window.addEventListener('resize', function() { measure(); update(); });
 
         window.addEventListener('scroll', function () {
-
-            let loc = window.scrollY;
-
-            if (loc > triggerHeight) {
-                hdr.classList.add('sticky');
-            } else {
-                hdr.classList.remove('sticky');
-            }
-
-            if (loc > triggerHeight + 20) {
-                hdr.classList.add('offset');
-            } else {
-                hdr.classList.remove('offset');
-            }
-
-            if (loc > triggerHeight + 150) {
-                hdr.classList.add('scrolling');
-            } else {
-                hdr.classList.remove('scrolling');
-            }
-
-        });
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(update);
+        }, { passive: true });
 
     }; // end ssMoveHeader
 
@@ -300,7 +301,7 @@
         
         const moveTo = new MoveTo({
             tolerance: 0,
-            duration: 1200,
+            duration: 1000,
             easing: 'easeInOutCubic',
             container: window
         }, easeFunctions);
@@ -312,13 +313,51 @@
     }; // end ssMoveTo
 
 
+   /* scroll reveal
+    * ------------------------------------------------------ */
+    const ssReveal = function() {
+
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const groups = [
+            '.section-header',
+            '.s-about__content .attention-getter',
+            '.s-about__block',
+            '.folio-entries .entry',
+            '.s-footer__content',
+            '.s-footer__buttons',
+            '.s-footer__bottom'
+        ];
+
+        const targets = document.querySelectorAll(groups.join(','));
+        if (!targets.length) return;
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+        targets.forEach(function(el, i) {
+            el.classList.add('reveal');
+            // small stagger for items that sit side by side
+            el.style.setProperty('--reveal-delay', ((i % 3) * 0.12) + 's');
+            observer.observe(el);
+        });
+
+    }; // end ssReveal
+
+
    /* Initialize
     * ------------------------------------------------------ */
     (function ssInit() {
 
         // run each feature on its own so one failure can't block the rest
         [ssPreloader, ssMoveHeader, ssMobileMenu, ssScrollSpy,
-         ssGLightbox, ssSwiper, ssAlertBoxes, ssBackToTop, ssMoveTo].forEach(function(fn) {
+         ssGLightbox, ssSwiper, ssAlertBoxes, ssBackToTop, ssMoveTo, ssReveal].forEach(function(fn) {
             try { fn(); } catch (err) { console.error(err); }
         });
 

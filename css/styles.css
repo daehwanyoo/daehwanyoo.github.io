@@ -1918,11 +1918,12 @@ img,
  .ss-loaded #preloader {
     opacity   : 0;
     visibility: hidden;
-    transition: all 0.0s 0.1s ease-in-out;
+    transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.35s,
+                visibility 0s linear 1.25s;
 }
 .ss-loaded #preloader #loader {
     opacity   : 0;
-    transition: opacity 0.6s ease-in-out;
+    transition: opacity 0.4s ease-in-out;
 }
 
 
@@ -3445,17 +3446,10 @@ td:last-child {
     align-items: center;
     box-sizing: border-box;
     gap: 0rem; /* add consistent vertical spacing */
-    opacity: 0;
-    animation: fadeInIntro 1s ease-out 0.4s forwards;
     margin-bottom: 15rem;
     position: relative;
 
     }
-    @keyframes fadeInIntro {
-        to {
-          opacity: 1;
-        }
-      }
       
   /* Top & Bottom Tags */
 .tag-row {
@@ -4699,15 +4693,147 @@ li,
         animation-duration       : 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration      : 0.01ms !important;
+        transition-delay         : 0s !important;
         scroll-behavior          : auto !important;
-    }
-
-    .s-intro__inner {
-        opacity: 1;
     }
 }
 
 /* name stays readable over the open (dark) mobile menu */
 .menu-is-open .s-header__name {
     color: var(--color-white);
+}
+
+
+/* ===================================================================
+ * # MOTION
+ * Smoother, slower, staggered animation. Appended last so it wins
+ * over the template defaults above.
+ * ------------------------------------------------------------------- */
+:root {
+    --ease-out : cubic-bezier(0.22, 1, 0.36, 1);   /* fast start, long soft landing */
+    --ease-io  : cubic-bezier(0.65, 0, 0.35, 1);
+    --intro-delay: 0.5s;                            /* wait for the preloader to start fading */
+}
+
+/* ## intro: staggered reveal once the preloader lifts
+ * `translate` / `scale` are used (not `transform`) so they don't
+ * fight the existing transform: translateX on the tag rows. */
+.js .s-intro__inner,
+.js .tag-row,
+.js .greeting-row,
+.js .headline .line,
+.js .headline .line3 {
+    opacity   : 0;
+    translate : 0 2.2rem;
+    transition: opacity 1s var(--ease-out), translate 1.2s var(--ease-out), scale 1.4s var(--ease-out);
+}
+
+.js .s-intro__inner {
+    translate: 0 0;
+    scale    : 0.96;
+}
+
+.ss-show .s-intro__inner,
+.ss-show .tag-row,
+.ss-show .greeting-row,
+.ss-show .headline .line,
+.ss-show .headline .line3 {
+    opacity  : 1;
+    translate: 0 0;
+    scale    : 1;
+}
+
+.ss-show .s-intro__inner                { transition-delay: calc(var(--intro-delay) + 0s); }
+.ss-show .tag-row.top                   { transition-delay: calc(var(--intro-delay) + 0.45s); }
+.ss-show .greeting-row                  { transition-delay: calc(var(--intro-delay) + 0.6s); }
+.ss-show .headline .line:nth-child(1)   { transition-delay: calc(var(--intro-delay) + 0.8s); }
+.ss-show .headline .line:nth-child(2)   { transition-delay: calc(var(--intro-delay) + 0.95s); }
+.ss-show .headline .line3               { transition-delay: calc(var(--intro-delay) + 1.1s); }
+.ss-show .tag-row.bottom                { transition-delay: calc(var(--intro-delay) + 1.3s); }
+
+/* header bar fades in last, after the intro has settled */
+.js .s-header__inner {
+    transition-duration: 0.9s;
+    transition-timing-function: ease-out;
+}
+.ss-show .s-header__inner {
+    transition-delay: calc(var(--intro-delay) + 1.5s);
+}
+
+/* ## header: smooth hide / show while scrolling
+ * The transition used to live only on `.offset`, so it was skipped
+ * whenever the class was removed. It now lives on the header itself. */
+.s-header {
+    transition: transform 0.6s var(--ease-out),
+                opacity 0.4s ease,
+                background-color 0.4s ease,
+                box-shadow 0.4s ease,
+                visibility 0s linear 0.4s;
+}
+.s-header.offset {
+    transition-property: transform, opacity, background-color, box-shadow, visibility;
+    transition-duration: 0.6s, 0.4s, 0.4s, 0.4s, 0s;
+}
+.s-header.sticky.scrolling {
+    transition: transform 0.6s var(--ease-out),
+                opacity 0.4s ease,
+                background-color 0.4s ease,
+                box-shadow 0.4s ease,
+                visibility 0s;
+}
+
+/* ## portfolio cards: the title now eases out as well as in */
+.folio-entries .entry__link::before {
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+.folio-entries .entry:hover .entry__link::before,
+.folio-entries .entry:focus .entry__link::before {
+    transition: opacity 0.5s ease, visibility 0s;
+}
+.folio-entries .entry__link img {
+    transition: transform 1.2s var(--ease-out), opacity 0.5s ease;
+}
+.folio-entries .entry:hover .entry__link img,
+.folio-entries .entry:focus .entry__link img {
+    transform: scale(1.06);
+}
+.folio-entries .entry__info {
+    transition: transform 0.6s var(--ease-out), opacity 0.45s ease, visibility 0s linear 0.6s;
+}
+.folio-entries .entry:hover .entry__info,
+.folio-entries .entry:focus .entry__info {
+    transition: transform 0.7s var(--ease-out) 0.12s, opacity 0.5s ease 0.12s, visibility 0s;
+}
+
+/* ## buttons & links: 0.25-0.3s felt like a flicker */
+.btn,
+.s-about__list a,
+.link-list a {
+    transition-duration: 0.4s;
+    transition-timing-function: ease;
+}
+
+/* ## scroll reveal (class names are added by js/main.js) */
+.js .reveal {
+    opacity   : 0;
+    translate : 0 2.5rem;
+    transition: opacity 1s var(--ease-out), translate 1.1s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+}
+.js .reveal.is-visible {
+    opacity  : 1;
+    translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .reveal,
+    .js .s-intro__inner,
+    .js .tag-row,
+    .js .greeting-row,
+    .js .headline .line,
+    .js .headline .line3 {
+        opacity  : 1;
+        translate: 0 0;
+        scale    : 1;
+    }
 }
